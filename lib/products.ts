@@ -573,6 +573,7 @@ export const HOME_FEATURED: {
 export const HOME_CATEGORIES: {
   groupTitle: string;
   cards: {
+    slug: ProductSlug;
     iconKey: string;
     title: string;
     desc: string;
@@ -585,21 +586,25 @@ export const HOME_CATEGORIES: {
     groupTitle: "图片处理类",
     cards: [
       {
+        slug: "xitu",
         iconKey: "IconImage", title: "电商洗图",
         desc: "智能改图、去重防权，一键去水印纸盒、电商图变换图",
         img: unsplash("home-cat-xitu", 720, 480), cta: "查看详情"
       },
       {
+        slug: "kongjing",
         iconKey: "IconWatermark", title: "图片去水印",
         desc: "智能识别水印区域，一键去除水印、图层无痕",
         img: unsplash("home-cat-kongjing", 720, 480), cta: "查看详情"
       },
       {
+        slug: "jingxiang",
         iconKey: "IconSparkle", title: "图片精修",
         desc: "AI 智能精修图片，提升商品质感，效果立竿见影",
         img: unsplash("home-cat-jingxiang", 720, 480), cta: "查看详情"
       },
       {
+        slug: "jingxuan",
         iconKey: "IconLayers", title: "AI 电商详情",
         desc: "AI 自动生成电商详情页，内置排版优化，节省设计成本",
         img: unsplash("home-cat-jingxuan", 720, 480), cta: "查看详情"
@@ -610,11 +615,13 @@ export const HOME_CATEGORIES: {
     groupTitle: "视频处理类",
     cards: [
       {
+        slug: "qiying",
         iconKey: "IconVideo", title: "视频去水印",
         desc: "智能识别水印、轻松去除、支持多种格式",
         img: unsplash("home-cat-vidwm", 720, 270), cta: "查看详情", wide: true
       },
       {
+        slug: "qiying",
         iconKey: "IconPlay", title: "图生视频",
         desc: "将图片一键生成高清动态视频，支持多种效果",
         img: unsplash("home-cat-i2v", 720, 270), cta: "查看详情", wide: true

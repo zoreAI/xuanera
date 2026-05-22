@@ -19,8 +19,9 @@ export function CategoryGrid() {
             }}
           >
             {group.cards.map((card) => (
-              <article
+              <Link
                 key={card.title}
+                href={`/products/${card.slug}`}
                 className="bg-cosmos-2 border border-white/8 rounded-xl p-5 flex flex-col gap-3 hover:border-brand-400 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
@@ -33,14 +34,13 @@ export function CategoryGrid() {
                   <img src={card.img} alt={card.title} className="w-full h-full object-cover" />
                 </div>
                 <p className="text-[12px] text-[#8B90AE] leading-relaxed min-h-[36px]">{card.desc}</p>
-                <Link
-                  href="/products/jingxiang"
-                  className="inline-flex items-center gap-1.5 self-start text-[12px] font-medium text-brand-300 px-2.5 py-1 rounded-full bg-brand-500/10 border border-brand-500/22 hover:bg-brand-500/15 transition-colors"
+                <span
+                  className="inline-flex items-center gap-1.5 self-start text-[12px] font-medium text-brand-300 px-2.5 py-1 rounded-full bg-brand-500/10 border border-brand-500/22 group-hover:bg-brand-500/15 transition-colors"
                 >
                   {card.cta}
                   <IconArrowRight size={11} />
-                </Link>
-              </article>
+                </span>
+              </Link>
             ))}
           </div>
         </section>

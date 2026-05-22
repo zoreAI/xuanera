@@ -4,17 +4,20 @@ import { useState } from "react";
 import { HOME_CAROUSEL } from "@/lib/products";
 import { IconArrowLeft, IconArrowRight } from "./Icons";
 
+// Distance-from-focus → height multiplier. Center peaks, sides step down.
+const HEIGHT_BY_DISTANCE = [1.0, 0.78, 0.66, 0.58];
+
 export function HomeHero() {
   const [focusIdx, setFocusIdx] = useState(2);
   const N = HOME_CAROUSEL.length;
 
   return (
-    <section className="relative cosmic-bg pt-10 pb-20">
+    <section className="relative cosmic-bg pt-10 pb-20 overflow-hidden">
       <div className="starfield" />
       <div className="grid-floor" />
 
       <div className="relative z-10 mx-auto max-w-[1240px] px-6">
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-12 items-center">
+        <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] gap-10 items-center">
           {/* left — copy + CTAs */}
           <div>
             <h1 className="text-[48px] leading-[1.15] font-bold tracking-tight text-white m-0 mb-5">
@@ -39,53 +42,83 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* right — phone carousel */}
+          {/* right — phone carousel (peak-shaped) */}
           <div className="relative">
-            <div className="absolute inset-0 grid place-items-center pointer-events-none">
+            {/* Giant AI text behind the row, anchored bottom-right area */}
+            <div className="absolute inset-0 pointer-events-none flex items-end justify-end pb-10 pr-12">
               <span className="giant-ai">AI</span>
             </div>
 
-            <div className="relative flex items-center gap-2.5 py-5 pb-12">
-              {HOME_CAROUSEL.map((c, i) => (
-                <div
-                  key={c.seed}
-                  onClick={() => setFocusIdx(i)}
-                  className={[
-                    "relative rounded-[22px] overflow-hidden bg-cosmos-3 border border-white/8 transition-transform cursor-pointer shrink-0",
-                    i === focusIdx
-                      ? "scale-[1.1] shadow-[0_24px_70px_rgba(124,92,255,0.30)] z-10"
-                      : "shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
-                  ].join(" ")}
-                  style={{
-                    flex: "1 1 0",
-                    aspectRatio: "9 / 16"
-                  }}
-                >
-                  <img
-                    src={`https://picsum.photos/seed/${c.seed}/400/700`}
-                    alt={c.tag}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  {/* tag */}
-                  <div className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/55 text-white backdrop-blur border border-white/15">
-                    {c.tag}
+            {/* Glow under the focal phone */}
+            <div
+              className="absolute pointer-events-none transition-all duration-300"
+              style={{
+                left: `${(focusIdx + 0.5) * (100 / N)}%`,
+                bottom: "32px",
+                transform: "translateX(-50%)",
+                width: "240px",
+                height: "60px",
+                background:
+                  "radial-gradient(ellipse at center, rgba(124,92,255,0.55) 0%, rgba(124,92,255,0.18) 40%, transparent 70%)",
+                filter: "blur(8px)",
+                zIndex: 1
+              }}
+            />
+
+            <div className="relative flex items-end gap-2 py-5 pb-12 min-h-[460px]">
+              {HOME_CAROUSEL.map((c, i) => {
+                const dist = Math.min(Math.abs(i - focusIdx), HEIGHT_BY_DISTANCE.length - 1);
+                const hMul = HEIGHT_BY_DISTANCE[dist];
+                const isFocus = i === focusIdx;
+                return (
+                  <div
+                    key={c.seed}
+                    onClick={() => setFocusIdx(i)}
+                    className={[
+                      "relative rounded-[20px] overflow-hidden bg-cosmos-3 border transition-all duration-300 cursor-pointer shrink-0",
+                      isFocus
+                        ? "border-brand-400/60 shadow-[0_30px_80px_-10px_rgba(124,92,255,0.55),0_8px_24px_rgba(0,0,0,0.5)] z-10"
+                        : "border-white/8 shadow-[0_18px_40px_rgba(0,0,0,0.5)] hover:border-white/20"
+                    ].join(" ")}
+                    style={{
+                      flex: "1 1 0",
+                      aspectRatio: "9 / 19",
+                      height: `${Math.round(420 * hMul)}px`,
+                      // give focal phone an extra outward push so it dominates width too
+                      maxWidth: isFocus ? "none" : "110px"
+                    }}
+                  >
+                    <img
+                      src={`https://picsum.photos/seed/${c.seed}/400/700`}
+                      alt={c.tag}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    {/* tag */}
+                    <div
+                      className={[
+                        "absolute top-2.5 left-1/2 -translate-x-1/2 font-semibold rounded-full bg-black/60 text-white backdrop-blur border border-white/20 whitespace-nowrap",
+                        isFocus ? "text-[12px] px-3 py-1" : "text-[10px] px-2 py-0.5"
+                      ].join(" ")}
+                    >
+                      {c.tag}
+                    </div>
+                    {/* bottom shine */}
+                    <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent pointer-events-none" />
                   </div>
-                  {/* bottom shine */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                </div>
-              ))}
+                );
+              })}
 
               <button
                 aria-label="prev"
                 onClick={() => setFocusIdx((i) => (i - 1 + N) % N)}
-                className="absolute -left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-cosmos-1/85 border border-white/8 text-white grid place-items-center hover:border-brand-400 hover:text-brand-300 transition-colors z-20 backdrop-blur"
+                className="absolute -left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-cosmos-1/85 border border-white/10 text-white grid place-items-center hover:border-brand-400 hover:text-brand-300 transition-colors z-20 backdrop-blur"
               >
                 <IconArrowLeft size={18} />
               </button>
               <button
                 aria-label="next"
                 onClick={() => setFocusIdx((i) => (i + 1) % N)}
-                className="absolute -right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-cosmos-1/85 border border-white/8 text-white grid place-items-center hover:border-brand-400 hover:text-brand-300 transition-colors z-20 backdrop-blur"
+                className="absolute -right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-cosmos-1/85 border border-white/10 text-white grid place-items-center hover:border-brand-400 hover:text-brand-300 transition-colors z-20 backdrop-blur"
               >
                 <IconArrowRight size={18} />
               </button>
